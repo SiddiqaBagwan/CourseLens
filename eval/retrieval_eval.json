@@ -1,29 +1,42 @@
 {
-  "description": "CourseLens retrieval evaluation dataset. Relevance labels were assigned by manually inspecting only PDF pages 20-30 (1-based) of DS_Course_Notes.pdf; metrics are limited by the completeness of these labels.",
+  "description": "CourseLens full-PDF retrieval evaluation dataset (28 queries across Units 1-5, pages 1-132 of DS_Course_Notes.pdf). Relevance labels were grounded in actual chunk contents from the ChromaDB index. Multi-chunk sections may still have additional relevant chunks outside listed labels, and some queries span adjacent subsections.",
   "cases": [
     {
-      "query": "What is an array and its key features in sequential organization?",
+      "unit": "Unit 1",
+      "category": "definition",
+      "query": "What is a data structure and its definition?",
       "relevant_chunk_ids": [
-        "75a704b0255ca4a50cf9a0d3ec28c12b",
-        "5412469646860d93cf6363aee7853f32"
+        "e5ff257aaf121414ec3a724c0ccd559c"
       ]
     },
     {
-      "query": "Array as an Abstract Data Type ADT characteristics",
+      "unit": "Unit 1",
+      "category": "comparison",
+      "query": "Difference between ADT and data structure",
       "relevant_chunk_ids": [
-        "c73fbb2ec259a33aad8b87cc4d3a488f",
-        "c5150600aab7a6d5b3cbe65250cd0433"
+        "a1f76b5e8df1179f7eea7bf8ca3ba5f6"
       ]
     },
     {
-      "query": "Time complexity of searching and deleting an element in an array",
+      "unit": "Unit 1",
+      "category": "concept",
+      "query": "How are data structures classified?",
       "relevant_chunk_ids": [
-        "36f88a55272bcbae7295d6085f643f76",
-        "28f9ef15936f9997b5fba8597a10b3bb",
-        "a21d897399acc5ce56d54efe6fbf9beb"
+        "c958d1d249a63244382a9c549ab8ed79",
+        "61289591d4995e1292151350aaabaf19"
       ]
     },
     {
+      "unit": "Unit 1",
+      "category": "concept",
+      "query": "What is Big-O notation and best case time complexity?",
+      "relevant_chunk_ids": [
+        "e6c9faaa4c4352f00aa3785b8eae58be"
+      ]
+    },
+    {
+      "unit": "Unit 1",
+      "category": "concept",
       "query": "Row-major order and column-major order address calculation formula",
       "relevant_chunk_ids": [
         "83f86acbec883e8a7b777cbb2ff5eee7",
@@ -31,15 +44,210 @@
       ]
     },
     {
-      "query": "What is a sparse matrix and why use sparse matrix representation?",
+      "unit": "Unit 1",
+      "category": "algorithm",
+      "query": "What is a sparse matrix and its simple and fast transpose?",
       "relevant_chunk_ids": [
-        "4d9c04d36368f5932a935b2aaf2a6a99"
+        "4d9c04d36368f5932a935b2aaf2a6a99",
+        "5a4160742a81c0f6842738af8095314f"
       ]
     },
     {
-      "query": "Triplet 3-tuple and linked list representation of sparse matrix",
+      "unit": "Unit 2",
+      "category": "algorithm",
+      "query": "How does linear search work and what is its time complexity?",
       "relevant_chunk_ids": [
-        "9c64a13fc8b93793c6282189631016b6"
+        "415c84e19814a9544d9008cb737f10f6",
+        "7b38f316b658853b508020b96b6e9635"
+      ]
+    },
+    {
+      "unit": "Unit 2",
+      "category": "algorithm",
+      "query": "Binary search algorithm",
+      "relevant_chunk_ids": [
+        "cd46edd98229df0f624410b55dc666ec",
+        "bdfb3530b4c43c1eb6db9e2397f21055"
+      ]
+    },
+    {
+      "unit": "Unit 2",
+      "category": "algorithm",
+      "query": "Bubble sort algorithm and its time and space complexity",
+      "relevant_chunk_ids": [
+        "677d0395d7a649fd378a46a876b9c5c7",
+        "52788ababd6d6a4a7d42046bfefbe716"
+      ]
+    },
+    {
+      "unit": "Unit 2",
+      "category": "definition",
+      "query": "What is radix sort and its space complexity?",
+      "relevant_chunk_ids": [
+        "046796f11b3a2183652a49954e355d43",
+        "b0cd2e920cb30a254931d75fa154359d"
+      ]
+    },
+    {
+      "unit": "Unit 2",
+      "category": "concept",
+      "query": "Collision handling techniques in hashing and quadratic probing",
+      "relevant_chunk_ids": [
+        "25fcb474bc13d75d6baa65dfdcef8746",
+        "5a701b1e69a94a2691616399aa5c9b4b",
+        "2fe7a81bee00786c8b812bf9cb8a6dfa"
+      ]
+    },
+    {
+      "unit": "Unit 3",
+      "category": "comparison",
+      "query": "Static memory allocation versus dynamic memory allocation",
+      "relevant_chunk_ids": [
+        "b5c20b1efa12e620625d8639a9940e67",
+        "56a0f535bbaf6117e7a6b53a3073efa4",
+        "201b853c367d284c971c672ff59ab3ad"
+      ]
+    },
+    {
+      "unit": "Unit 3",
+      "category": "concept",
+      "query": "What are the different types of linked lists?",
+      "relevant_chunk_ids": [
+        "6fc8e6f501812ac765011848fda2f4a3",
+        "bce632ef92b835801a468684c1d6f882"
+      ]
+    },
+    {
+      "unit": "Unit 3",
+      "category": "definition",
+      "query": "What is a doubly linked list?",
+      "relevant_chunk_ids": [
+        "8d01b528253203ff1c6e92badaaadbb5"
+      ]
+    },
+    {
+      "unit": "Unit 3",
+      "category": "definition",
+      "query": "What is a circular linked list?",
+      "relevant_chunk_ids": [
+        "01e23b8b01a0a43f146bcfcdfe6dd2b0"
+      ]
+    },
+    {
+      "unit": "Unit 3",
+      "category": "concept",
+      "query": "Applications of linked lists in operating systems and software",
+      "relevant_chunk_ids": [
+        "cc6dda60d1f31b30ebdefc05d44e3f46",
+        "2280f0a419d9324ad10b0cee5479c57a"
+      ]
+    },
+    {
+      "unit": "Unit 4",
+      "category": "definition",
+      "query": "What is the concept of a stack data structure?",
+      "relevant_chunk_ids": [
+        "2aec7381d25ff6e9500e5470afd08bcb"
+      ]
+    },
+    {
+      "unit": "Unit 4",
+      "category": "algorithm",
+      "query": "How to convert an infix expression to postfix expression?",
+      "relevant_chunk_ids": [
+        "89b716a57df0a2b57dcfae6ec81c59a1",
+        "5735e5e49db8a784ee69dcfe0c1ea615"
+      ]
+    },
+    {
+      "unit": "Unit 4",
+      "category": "algorithm",
+      "query": "Algorithm to evaluate a postfix expression using a stack",
+      "relevant_chunk_ids": [
+        "239c2651f9114e313fa05bdc3bb5981f"
+      ]
+    },
+    {
+      "unit": "Unit 4",
+      "category": "comparison",
+      "query": "Difference between recursion and iteration",
+      "relevant_chunk_ids": [
+        "ac8432b2fd7a29450f9cd099cf5a7779"
+      ]
+    },
+    {
+      "unit": "Unit 4",
+      "category": "definition",
+      "query": "What is a circular queue?",
+      "relevant_chunk_ids": [
+        "e3a096b2db503c00e5bd7517398d8ebd"
+      ]
+    },
+    {
+      "unit": "Unit 4",
+      "category": "comparison",
+      "query": "Difference between priority queue and normal queue",
+      "relevant_chunk_ids": [
+        "1c8cdf3b22c323b2fffa1eea8ec21ef6"
+      ]
+    },
+    {
+      "unit": "Unit 5",
+      "category": "comparison",
+      "query": "Compare inorder, preorder, and postorder tree traversals",
+      "relevant_chunk_ids": [
+        "b36f74f3596d4c55dc510ea171e001b6",
+        "a59871c14c8d2a1671a88d4eddb5ea5c",
+        "6ac9ea3850c07392b051fc4e300470ea"
+      ]
+    },
+    {
+      "unit": "Unit 5",
+      "category": "definition",
+      "query": "What is a Binary Search Tree BST?",
+      "relevant_chunk_ids": [
+        "0013c94ed79bd3a309639a877e647bdc"
+      ]
+    },
+    {
+      "unit": "Unit 5",
+      "category": "algorithm",
+      "query": "What is an AVL tree and how to insert or delete a node?",
+      "relevant_chunk_ids": [
+        "56d5cd81106751e4f094c4d8157e08d7",
+        "398e20332aaa5b3584b2ef2dbf39cb17",
+        "622e126c372e9f52c3676b5765686a39",
+        "46dcc59257a34c6ad7e0075ff1c64f25"
+      ]
+    },
+    {
+      "unit": "Unit 5",
+      "category": "concept",
+      "query": "What is a B-Tree and its properties?",
+      "relevant_chunk_ids": [
+        "d38f4aeab3656eaa481d3799d59d3e86",
+        "666779cd35c21595cc8fd756d1ba96a4"
+      ]
+    },
+    {
+      "unit": "Unit 5",
+      "category": "algorithm",
+      "query": "Breadth First Search BFS graph traversal and time complexity",
+      "relevant_chunk_ids": [
+        "e41d376fa889e45e25c0c9578deb600f",
+        "1c7d589102bcdeee073bb14d04901704",
+        "64e0ebb80c1b6348ff2b9c97ce139385"
+      ]
+    },
+    {
+      "unit": "Unit 5",
+      "category": "comparison",
+      "query": "Prim's algorithm and Kruskal's algorithm for Minimum Spanning Tree",
+      "relevant_chunk_ids": [
+        "d763e69ebd4a24147db93e4d346b811d",
+        "fdc2a37940a8d20d34e03f29d9f19cef",
+        "4a5521035570fd69de67d8f771f67277",
+        "15aad15f34b9e8b4c8d2dcee106b12f2"
       ]
     }
   ]
