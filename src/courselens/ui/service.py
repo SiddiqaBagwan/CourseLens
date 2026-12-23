@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal, TypedDict
@@ -69,7 +70,7 @@ def configure_api_secrets(streamlit_secrets: Any | None = None) -> None:
         logger.debug("Streamlit secrets not configured; using environment variables.")
 
 
-def _default_builtin_records() -> list[CourseRecord]:
+def _default_builtin_records(include_missing: bool = False) -> list[CourseRecord]:
     labels = {
         "ds": ("Data Structures", "DS_Course_Notes.pdf"),
         "oop": ("Object-Oriented Programming", "OOP Main Content_Course Notes.pdf"),
@@ -78,6 +79,8 @@ def _default_builtin_records() -> list[CourseRecord]:
     for key, cfg in BUILTIN_COURSES.items():
         display_name, filename = labels.get(key, (cfg["label"], f"{key}.pdf"))
         persist_dir = Path(cfg["persist_directory"])
+        if not persist_dir.exists() and not include_missing:
+            continue
         status: CourseStatus = "ready" if persist_dir.exists() else "failed"
         records.append(
             {
@@ -100,11 +103,22 @@ def _default_builtin_records() -> list[CourseRecord]:
     return records
 
 
+def get_session_storage_paths(
+    session_id: str,
+    base_root: str | Path = DEFAULT_UPLOAD_ROOT,
+) -> tuple[Path, Path]:
+    """Return isolated ``(upload_root, registry_path)`` for a single session."""
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", session_id) or uuid.uuid4().hex[:12]
+    session_root = Path(base_root) / "sessions" / safe_id
+    return session_root, session_root / "registry.json"
+
+
 def load_course_registry(
     registry_path: str | Path = DEFAULT_REGISTRY_PATH,
+    include_missing_builtins: bool = False,
 ) -> list[CourseRecord]:
-    """Load built-in courses merged with any user-uploaded courses."""
-    records = _default_builtin_records()
+    """Load available built-in courses merged with session-scoped uploads."""
+    records = _default_builtin_records(include_missing=include_missing_builtins)
     path = Path(registry_path)
     if not path.exists():
         return records

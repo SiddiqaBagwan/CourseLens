@@ -1,6 +1,7 @@
 """Embedding generation and persistent ChromaDB indexing for CourseLens."""
 
 import hashlib
+import os
 from collections import Counter
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -33,6 +34,16 @@ def _to_embedding_lists(raw_embeddings: Any) -> list[list[float]]:
     return [[float(val) for val in row] for row in raw_embeddings]
 
 
+def _resolve_local_files_only(local_files_only: bool | None) -> bool:
+    if local_files_only is not None:
+        return local_files_only
+    return os.environ.get("COURSELENS_LOCAL_MODELS_ONLY", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+
+
 def index_chunks(
     chunks: Sequence[Chunk],
     persist_directory: str | Path = DEFAULT_PERSIST_DIR,
@@ -41,6 +52,7 @@ def index_chunks(
     batch_size: int = 32,
     embedding_model: Any | None = None,
     on_progress: Callable[[int, int], None] | None = None,
+    local_files_only: bool | None = None,
 ) -> int:
     """Generate embeddings for *chunks* in batches and upsert them into ChromaDB.
 
@@ -67,10 +79,11 @@ def index_chunks(
     persist_path = Path(persist_directory)
     persist_path.mkdir(parents=True, exist_ok=True)
 
+    offline_only = _resolve_local_files_only(local_files_only)
     model = (
         embedding_model
         if embedding_model is not None
-        else SentenceTransformer(model_name, local_files_only=True)
+        else SentenceTransformer(model_name, local_files_only=offline_only)
     )
     client = chromadb.PersistentClient(path=str(persist_path))
     collection = client.get_or_create_collection(name=collection_name)

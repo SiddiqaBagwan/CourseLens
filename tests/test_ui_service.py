@@ -5,10 +5,12 @@ from pathlib import Path
 import pymupdf
 import pytest
 
+from courselens.ingestion.indexer import _resolve_local_files_only
 from courselens.ui.service import (
     CourseRecord,
     compute_pdf_hash,
     format_page_badge,
+    get_session_storage_paths,
     index_uploaded_course,
     load_course_registry,
     slugify_course_name,
@@ -107,3 +109,51 @@ def test_index_uploaded_course_handles_invalid_pdf_gracefully(tmp_path: Path) ->
     assert record["error_message"] is not None
     assert "traceback" not in record["error_message"].lower()
     assert "pdf" in record["error_message"].lower()
+
+
+def test_missing_builtin_courses_are_hidden_and_sessions_are_isolated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "courselens.ui.service.BUILTIN_COURSES",
+        {
+            "missing_course": {
+                "label": "Missing Course",
+                "persist_directory": str(tmp_path / "does_not_exist"),
+                "collection_name": "missing",
+            }
+        },
+    )
+    root_a, reg_a = get_session_storage_paths("session_a", base_root=tmp_path)
+    root_b, reg_b = get_session_storage_paths("session_b", base_root=tmp_path)
+    assert root_a != root_b
+    assert reg_a != reg_b
+
+    records_a = load_course_registry(registry_path=reg_a)
+    assert records_a == []
+
+    pdf_bytes = _make_pdf_bytes("1.1 Secret Notes\nOnly visible to session A.")
+    index_uploaded_course(
+        course_name="Session A Course",
+        filename="a.pdf",
+        pdf_bytes=pdf_bytes,
+        records=records_a,
+        upload_root=root_a,
+        registry_path=reg_a,
+        embedding_model=_FakeEmbeddingModel(),
+    )
+
+    reloaded_a = load_course_registry(registry_path=reg_a)
+    reloaded_b = load_course_registry(registry_path=reg_b)
+    assert [r["name"] for r in reloaded_a] == ["Session A Course"]
+    assert reloaded_b == []
+
+
+def test_resolve_local_files_only_option(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("COURSELENS_LOCAL_MODELS_ONLY", raising=False)
+    assert _resolve_local_files_only(None) is False
+    assert _resolve_local_files_only(True) is True
+
+    monkeypatch.setenv("COURSELENS_LOCAL_MODELS_ONLY", "true")
+    assert _resolve_local_files_only(None) is True
+    assert _resolve_local_files_only(False) is False

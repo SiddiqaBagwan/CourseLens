@@ -11,6 +11,7 @@ from courselens.ingestion.indexer import (
     DEFAULT_COLLECTION_NAME,
     DEFAULT_MODEL_NAME,
     DEFAULT_PERSIST_DIR,
+    _resolve_local_files_only,
 )
 
 
@@ -27,9 +28,11 @@ class RetrievalResult(TypedDict):
 
 
 @lru_cache(maxsize=4)
-def _get_cached_model(model_name: str) -> SentenceTransformer:
-    """Load and cache a local SentenceTransformer model without downloading."""
-    return SentenceTransformer(model_name, local_files_only=True)
+def _get_cached_model(
+    model_name: str, local_files_only: bool = False
+) -> SentenceTransformer:
+    """Load and cache a SentenceTransformer model (downloads if not cached)."""
+    return SentenceTransformer(model_name, local_files_only=local_files_only)
 
 
 def _to_query_embedding(raw_embedding: Any) -> list[float]:
@@ -49,6 +52,7 @@ def retrieve_dense(
     source: str | None = None,
     model_name: str = DEFAULT_MODEL_NAME,
     embedding_model: Any | None = None,
+    local_files_only: bool | None = None,
 ) -> list[RetrievalResult]:
     """Retrieve the top-k most similar chunks from a persistent ChromaDB collection.
 
@@ -102,10 +106,11 @@ def retrieve_dense(
     else:
         n_results = min(top_k, total_count)
 
+    offline_only = _resolve_local_files_only(local_files_only)
     model = (
         embedding_model
         if embedding_model is not None
-        else _get_cached_model(model_name)
+        else _get_cached_model(model_name, local_files_only=offline_only)
     )
     raw_emb = model.encode([query], show_progress_bar=False)
     query_embedding = _to_query_embedding(raw_emb)

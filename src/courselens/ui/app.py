@@ -1,6 +1,7 @@
 """CourseLens Streamlit UI — a grounded course study assistant."""
 
 import logging
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,7 @@ from courselens.ui.service import (
     ask_course_question,
     configure_api_secrets,
     format_page_badge,
+    get_session_storage_paths,
     index_uploaded_course,
     load_course_registry,
 )
@@ -109,8 +111,14 @@ _CUSTOM_CSS = """
 
 
 def _init_session_state() -> None:
+    if "session_id" not in st.session_state:
+        st.session_state.session_id = uuid.uuid4().hex[:12]
+    upload_root, registry_path = get_session_storage_paths(st.session_state.session_id)
+    st.session_state.upload_root = upload_root
+    st.session_state.registry_path = registry_path
+
     if "courses" not in st.session_state:
-        st.session_state.courses = load_course_registry()
+        st.session_state.courses = load_course_registry(registry_path=registry_path)
     if "selected_course_id" not in st.session_state:
         courses: list[CourseRecord] = st.session_state.courses
         st.session_state.selected_course_id = courses[0]["id"] if courses else None
@@ -165,6 +173,8 @@ def _run_indexing_with_progress(
         filename=filename,
         pdf_bytes=pdf_bytes,
         records=st.session_state.courses,
+        upload_root=st.session_state.upload_root,
+        registry_path=st.session_state.registry_path,
         on_stage=on_stage,
         on_progress=on_progress,
         retry_course_id=retry_course_id,
