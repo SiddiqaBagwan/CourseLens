@@ -69,6 +69,24 @@ def test_evidence_check_passes_for_valid_citations() -> None:
     assert "citation integrity" in result["note"].lower()
 
 
+def test_evidence_check_supports_inline_page_citations() -> None:
+    result = check_answer_evidence(
+        "Gradient descent minimizes loss [p. 10] with a step size [p. 11].",
+        _sample_chunks(),
+    )
+
+    assert result["passed"] is True
+    assert result["cited_labels"] == ["[p. 10]", "[p. 11]"]
+    assert result["invalid_citations"] == []
+
+    bad = check_answer_evidence(
+        "Out-of-range page claim [p. 99].",
+        _sample_chunks(),
+    )
+    assert bad["passed"] is False
+    assert bad["invalid_citations"] == ["[p. 99]"]
+
+
 def test_evidence_check_flags_missing_citations() -> None:
     result = check_answer_evidence(
         "Gradient descent minimizes loss without citing anything.",
@@ -78,6 +96,25 @@ def test_evidence_check_flags_missing_citations() -> None:
     assert result["passed"] is False
     assert result["cited_labels"] == []
     assert any("no citations" in r.lower() for r in result["reasons"])
+
+
+def test_evidence_check_allows_explicit_insufficient_context_without_citations() -> None:
+    abstention = (
+        "Based on the provided context, there is no mention of the CAP theorem. "
+        "Therefore, the provided context is insufficient to answer your question."
+    )
+    ok = check_answer_evidence(abstention, _sample_chunks())
+    assert ok["passed"] is True
+    assert ok["reasons"] == []
+    assert ok["cited_labels"] == []
+
+    mixed_claim = (
+        "The CAP theorem states consistency and availability trade off. "
+        "The provided context is insufficient for details."
+    )
+    bad = check_answer_evidence(mixed_claim, _sample_chunks())
+    assert bad["passed"] is False
+    assert any("no citations" in r.lower() for r in bad["reasons"])
 
 
 def test_evidence_check_flags_unknown_citation_labels() -> None:

@@ -11,6 +11,10 @@ from courselens.ingestion.indexer import (
     DEFAULT_MODEL_NAME,
     DEFAULT_PERSIST_DIR,
 )
+from courselens.retrieval.filtering import (
+    is_pure_question_bank_chunk,
+    should_exclude_question_bank,
+)
 from courselens.retrieval.rrf import retrieve_hybrid
 
 DEFAULT_RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
@@ -58,6 +62,7 @@ def retrieve_reranked(
     embedding_model: Any | None = None,
     reranker_model: Any | None = None,
     rebuild_bm25: bool = False,
+    exclude_question_bank: bool | None = None,
 ) -> list[RerankedResult]:
     """Retrieve hybrid candidates and rerank them with a cross-encoder.
 
@@ -142,4 +147,15 @@ def retrieve_reranked(
         )
 
     reranked.sort(key=lambda item: (-item["rerank_score"], item["chunk_id"]))
+    apply_filter = (
+        should_exclude_question_bank(query)
+        if exclude_question_bank is None
+        else exclude_question_bank
+    )
+    if apply_filter:
+        reranked = [
+            item
+            for item in reranked
+            if not is_pure_question_bank_chunk(item["text"], item)
+        ]
     return reranked[:top_k]

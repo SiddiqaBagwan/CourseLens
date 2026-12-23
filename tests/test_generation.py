@@ -5,7 +5,11 @@ from typing import Any
 
 import pytest
 
-from courselens.generation.answer import generate_grounded_answer
+from courselens.generation.answer import (
+    DEFAULT_GEMINI_MODEL,
+    _resolve_default_chat_model,
+    generate_grounded_answer,
+)
 from courselens.retrieval.rerank import RerankedResult
 
 
@@ -159,3 +163,18 @@ def test_generation_validates_empty_query_and_missing_provider(
 
     with pytest.raises(RuntimeError, match="No LLM provider is configured"):
         generate_grounded_answer("How does gradient descent work?")
+
+
+def test_gemini_default_model_and_env_override(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert DEFAULT_GEMINI_MODEL == "gemini-3.5-flash-lite"
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.delenv("COURSELENS_GEMINI_MODEL", raising=False)
+    default_adapter = _resolve_default_chat_model()
+    assert default_adapter._model_name == "gemini-3.5-flash-lite"
+
+    monkeypatch.setenv("COURSELENS_GEMINI_MODEL", "gemini-3.8-flash")
+    override_adapter = _resolve_default_chat_model()
+    assert override_adapter._model_name == "gemini-3.8-flash"
