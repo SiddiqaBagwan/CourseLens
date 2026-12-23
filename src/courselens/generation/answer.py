@@ -61,6 +61,7 @@ class GroundedAnswer(TypedDict):
     insufficient_evidence: bool
     verified: bool
     evidence_check: EvidenceCheckResult
+    source_excerpts: list[dict[str, Any]]
 
 
 class _GeminiChatAdapter:
@@ -252,6 +253,7 @@ def generate_grounded_answer(
                     "Citation integrity check only; does not verify semantic claim support."
                 ),
             },
+            "source_excerpts": [],
         }
 
     context_text, citation_map = _format_context(chunks)
@@ -268,11 +270,28 @@ def generate_grounded_answer(
     answer_text = _extract_response_text(raw_response).strip()
 
     evidence_check = check_answer_evidence(answer_text, chunks)
+    chunk_by_id = {c["chunk_id"]: c for c in chunks}
     citations: list[Citation] = []
+    source_excerpts: list[dict[str, Any]] = []
+    seen_excerpt_ids: set[str] = set()
     for label in evidence_check["cited_labels"]:
         resolved = _resolve_citation(label, citation_map, chunks)
         if resolved is not None:
             citations.append(resolved)
+            cid = resolved["chunk_id"]
+            if cid not in seen_excerpt_ids and cid in chunk_by_id:
+                seen_excerpt_ids.add(cid)
+                chunk = chunk_by_id[cid]
+                source_excerpts.append(
+                    {
+                        "label": label,
+                        "source": resolved["source"],
+                        "section_id": resolved["section_id"],
+                        "start_page": resolved["start_page"],
+                        "end_page": resolved["end_page"],
+                        "excerpt": chunk["text"].strip(),
+                    }
+                )
 
     return {
         "answer": answer_text,
@@ -282,4 +301,5 @@ def generate_grounded_answer(
         "insufficient_evidence": False,
         "verified": evidence_check["passed"],
         "evidence_check": evidence_check,
+        "source_excerpts": source_excerpts,
     }

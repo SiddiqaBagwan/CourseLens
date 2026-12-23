@@ -2,7 +2,7 @@
 
 import hashlib
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +40,7 @@ def index_chunks(
     model_name: str = DEFAULT_MODEL_NAME,
     batch_size: int = 32,
     embedding_model: Any | None = None,
+    on_progress: Callable[[int, int], None] | None = None,
 ) -> int:
     """Generate embeddings for *chunks* in batches and upsert them into ChromaDB.
 
@@ -120,5 +121,7 @@ def index_chunks(
             metadatas=batch_metadatas,
         )
         total_indexed += len(batch)
+        if on_progress is not None:
+            on_progress(total_indexed, len(chunks))
 
     return total_indexed

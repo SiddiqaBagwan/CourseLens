@@ -7,4 +7,6 @@ chromadb
 rank-bm25
 langchain-core
 langchain-openai
+google-genai
+streamlit
 pytest
