@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pymupdf
+sentence-transformers
+chromadb
+rank-bm25
+langchain-core
+langchain-openai
+pytest
