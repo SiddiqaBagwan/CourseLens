@@ -1,0 +1,46 @@
+{
+  "description": "CourseLens retrieval evaluation dataset. Relevance labels were assigned by manually inspecting only PDF pages 20-30 (1-based) of DS_Course_Notes.pdf; metrics are limited by the completeness of these labels.",
+  "cases": [
+    {
+      "query": "What is an array and its key features in sequential organization?",
+      "relevant_chunk_ids": [
+        "75a704b0255ca4a50cf9a0d3ec28c12b",
+        "5412469646860d93cf6363aee7853f32"
+      ]
+    },
+    {
+      "query": "Array as an Abstract Data Type ADT characteristics",
+      "relevant_chunk_ids": [
+        "c73fbb2ec259a33aad8b87cc4d3a488f",
+        "c5150600aab7a6d5b3cbe65250cd0433"
+      ]
+    },
+    {
+      "query": "Time complexity of searching and deleting an element in an array",
+      "relevant_chunk_ids": [
+        "36f88a55272bcbae7295d6085f643f76",
+        "28f9ef15936f9997b5fba8597a10b3bb",
+        "a21d897399acc5ce56d54efe6fbf9beb"
+      ]
+    },
+    {
+      "query": "Row-major order and column-major order address calculation formula",
+      "relevant_chunk_ids": [
+        "83f86acbec883e8a7b777cbb2ff5eee7",
+        "88aea984c54e69a77fbe78a6a64fcdbe"
+      ]
+    },
+    {
+      "query": "What is a sparse matrix and why use sparse matrix representation?",
+      "relevant_chunk_ids": [
+        "4d9c04d36368f5932a935b2aaf2a6a99"
+      ]
+    },
+    {
+      "query": "Triplet 3-tuple and linked list representation of sparse matrix",
+      "relevant_chunk_ids": [
+        "9c64a13fc8b93793c6282189631016b6"
+      ]
+    }
+  ]
+}
