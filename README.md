@@ -1,5 +1,6 @@
 # CourseLens
 
+
 **A PDF-based study assistant powered by Retrieval-Augmented Generation (RAG).**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://courselens.streamlit.app)
