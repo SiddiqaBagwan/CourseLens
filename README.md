@@ -8,6 +8,7 @@
 [![Tests](https://img.shields.io/badge/Tests-66%20passed-2EA043)](#testing)
 [![Gemini](https://img.shields.io/badge/LLM-Gemini%203.5%20Flash--Lite-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 
+
 **Live App:** [https://courselens.streamlit.app](https://courselens.streamlit.app)
 
 Long course PDFs make it hard to quickly find definitions, compare concepts, or locate relevant exam questions—and general chatbots often answer from outside the syllabus without citing where a fact came from. CourseLens indexes your uploaded lecture notes or textbooks and answers questions strictly from the retrieved passages, complete with inline page citations and expandable source excerpts.
